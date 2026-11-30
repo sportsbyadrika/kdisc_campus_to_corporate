@@ -161,15 +161,6 @@ require APP_ROOT . '/app/layout/public_header.php';
     <h1 class="text-xl font-bold text-slate-900">Your assessment has been submitted</h1>
     <p class="text-sm text-slate-500 mt-1"><?= e($exam['title']) ?> · <?= e(EXAM_FINISH_REMARKS[$p['finish_reason']] ?? '') ?> · <?= e($fmt($p['finished_at'])) ?></p>
     <p class="text-sm text-slate-600 mt-4">You answered <?= num($answered) ?> of <?= num(count($order)) ?> question(s).</p>
-    <?php if ($exam['results_published_at']): $pct = (float) $p['max_score'] > 0 ? round((float) $p['score'] / (float) $p['max_score'] * 100, 1) : 0; ?>
-      <div class="mt-6 inline-block px-8 py-5 rounded-2xl bg-sky-50 border border-sky-100">
-        <p class="text-xs font-semibold uppercase tracking-wider text-sky-700">Your result</p>
-        <p class="text-3xl font-extrabold text-slate-900 mt-1"><?= exam_num($p['score']) ?> <span class="text-base text-slate-400">/ <?= exam_num($p['max_score']) ?></span></p>
-        <p class="text-sm text-slate-600"><?= $pct ?>%</p>
-      </div>
-    <?php else: ?>
-      <p class="text-sm text-slate-500 mt-2">Results will be available here once they are published.</p>
-    <?php endif; ?>
   </div>
 
 <?php elseif (!$p['started_at']): ?>
