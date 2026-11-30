@@ -116,6 +116,7 @@ For later releases, push to GitHub, then *Update from Remote* and *Deploy HEAD C
 
 The sign-in page has an **Enroll my Institution** button (`/enroll`). An institution picks its district and then itself from the list, and enters the Head of the Institution and the Placement Officer (names, emails, mobile numbers).
 
+- **Open or closed.** Administrators open or close the form under *Settings → Institution enrollment*, with an optional message. When closed, the page shows *Registration is closed* with that message, every field and the submit button are disabled, and the server refuses any submission.
 - **One request per institution.** This is enforced by a unique database key. An institution can apply again only after a rejection. Institutions that are already enrolled, or that have a pending request, are shown but can't be selected.
 - **Validation.** The Head and the Placement Officer must have different email addresses and mobile numbers. The Placement Officer's email must not already belong to a portal user.
 - **Bot and abuse protection.**

@@ -79,6 +79,20 @@ if (is_post()) {
         redirect('settings');
     }
 
+    // Open or close the public "Enroll my Institution" form
+    if (input('action') === 'enrollment') {
+        $open = input('enroll_open') === '1' ? '1' : '0';
+        $message = mb_substr(trim((string) input('enroll_closed_message')), 0, 500);
+        $st = db()->prepare('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
+        $st->execute(['enroll_open', $open]);
+        $st->execute(['enroll_closed_message', $message]);
+        if ($open !== (enrollment_open() ? '1' : '0')) {
+            log_activity('update', 'settings', null, $open === '1' ? 'Opened institution enrollment' : 'Closed institution enrollment');
+        }
+        flash('success', $open === '1' ? 'Institution enrollment is open: the public form accepts requests.' : 'Institution enrollment is closed: the public form shows that registration is closed.');
+        redirect('settings');
+    }
+
     $current = [];
     foreach (db()->query('SELECT `key`, `value` FROM settings') as $r) {
         $current[$r['key']] = $r['value'];
@@ -198,6 +212,28 @@ require APP_ROOT . '/app/layout/header.php';
     <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end"><button class="btn-primary">Save visibility</button></div>
   </form>
   <?php endif; ?>
+  <form method="post" class="card <?= enrollment_open() ? '' : 'border-rose-200' ?>">
+    <?= csrf_field() ?><input type="hidden" name="action" value="enrollment">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <h2 class="card-title">Institution enrollment</h2>
+      <?= enrollment_open() ? status_badge('Open') : status_badge('Closed') ?>
+    </div>
+    <p class="card-subtitle mb-4">Controls the public <a class="link" href="<?= e(url('enroll')) ?>" target="_blank" rel="noopener">Enroll my Institution</a> form. When closed, the form is shown disabled with the message below, and no request is accepted.</p>
+    <div class="space-y-2 mb-4">
+      <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+        <input type="radio" name="enroll_open" value="1" class="mt-0.5 h-4 w-4 border-slate-300 text-sky-600" <?= enrollment_open() ? 'checked' : '' ?>>
+        <span><span class="block text-sm font-semibold text-slate-900">Open</span><span class="block text-xs text-slate-500">Institutions can submit enrollment requests.</span></span>
+      </label>
+      <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+        <input type="radio" name="enroll_open" value="0" class="mt-0.5 h-4 w-4 border-slate-300 text-rose-600" <?= enrollment_open() ? '' : 'checked' ?>>
+        <span><span class="block text-sm font-semibold text-slate-900">Closed</span><span class="block text-xs text-slate-500">The form shows “Registration is closed” and cannot be submitted.</span></span>
+      </label>
+    </div>
+    <label class="label" for="enroll_closed_message">Message when closed</label>
+    <textarea class="input" id="enroll_closed_message" name="enroll_closed_message" rows="2" maxlength="500" placeholder="<?= e(ENROLL_CLOSED_DEFAULT) ?>"><?= e(setting('enroll_closed_message')) ?></textarea>
+    <span class="hint">Leave empty to use the standard message.</span>
+    <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end"><button class="btn-primary">Save</button></div>
+  </form>
   <form method="post" class="card">
     <?= csrf_field() ?><input type="hidden" name="action" value="test_email">
     <h2 class="card-title mb-1">Send a test email</h2>

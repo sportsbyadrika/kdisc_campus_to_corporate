@@ -35,6 +35,10 @@ $fields = ['district_id', 'institution_id', 'head_name', 'head_designation', 'he
 
 if (is_post()) {
     verify_csrf();
+    if (!enrollment_open()) {   // closed by an administrator: nothing is accepted
+        flash('error', 'Registration is closed. ' . enrollment_closed_message());
+        redirect('enroll');
+    }
     $back = function (array $errors) use ($fields): never {
         foreach ($errors as $err) {
             flash('error', $err);
@@ -142,6 +146,7 @@ $old = $_SESSION['_enroll_old'] ?? [];
 unset($_SESSION['_enroll_old']);
 $v = fn(string $k) => (string) ($old[$k] ?? '');
 
+$open = enrollment_open();
 $pageTitle = 'Enroll my Institution';
 $publicScripts = ['assets/js/enroll.js'];
 require APP_ROOT . '/app/layout/public_header.php';
@@ -161,7 +166,17 @@ require APP_ROOT . '/app/layout/public_header.php';
   <p class="text-sm text-slate-500 mt-1">Request access to the Campus to Corporate portal. The district office reviews each request; on approval, the Placement Officer receives a login by email.</p>
 </div>
 
+<?php if (!$open): ?>
+  <div class="mb-6 p-5 rounded-2xl border border-rose-200 bg-rose-50 flex items-start gap-3" role="alert">
+    <span class="text-rose-600 mt-0.5"><?= icon('warning', 'w-6 h-6') ?></span>
+    <div>
+      <p class="text-base font-bold text-rose-800">Registration is closed</p>
+      <p class="text-sm text-rose-900/80 mt-0.5 whitespace-pre-line"><?= e(enrollment_closed_message()) ?></p>
+    </div>
+  </div>
+<?php endif; ?>
 <form method="post" class="space-y-6" id="enroll-form" autocomplete="off" novalidate>
+  <fieldset class="space-y-6 <?= $open ? '' : 'opacity-60' ?>" <?= $open ? '' : 'disabled aria-disabled="true"' ?>>
   <?= csrf_field() ?>
   <input type="hidden" name="_ft" value="<?= e(form_time_token()) ?>">
   <!-- Honeypot: hidden from people, attractive to bots -->
@@ -248,8 +263,10 @@ require APP_ROOT . '/app/layout/public_header.php';
 
   <div class="flex flex-col-reverse sm:flex-row justify-between gap-3">
     <a href="<?= e(url('login')) ?>" class="btn-secondary">Cancel</a>
-    <button class="btn-gradient px-7 py-3"><?= icon('check-circle') ?> Submit enrollment request</button>
+    <?php if ($open): ?><button class="btn-gradient px-7 py-3"><?= icon('check-circle') ?> Submit enrollment request</button>
+    <?php else: ?><button class="btn-gradient px-7 py-3 opacity-60 cursor-not-allowed" disabled><?= icon('x') ?> Registration closed</button><?php endif; ?>
   </div>
+  </fieldset>
 </form>
 <?php endif; ?>
 <?php require APP_ROOT . '/app/layout/public_footer.php';

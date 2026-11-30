@@ -352,6 +352,7 @@ function status_badge(string $status): string
         'Expired'     => 'bg-amber-100 text-amber-800',
         'Not Invited' => 'bg-slate-100 text-slate-600',
         'Published'   => 'bg-indigo-100 text-indigo-700',
+        'Open'        => 'bg-emerald-100 text-emerald-700',
         'Ready'       => 'bg-sky-100 text-sky-700',
         'Imported'    => 'bg-emerald-100 text-emerald-700',
         'Issue'       => 'bg-rose-100 text-rose-700',
@@ -662,4 +663,21 @@ function institution_required_errors(array $d): array
         }
     }
     return $errors;
+}
+
+/* ---------------------------------------------------------------------------
+ * Public institution enrollment (Enroll my Institution)
+ * ------------------------------------------------------------------------- */
+
+const ENROLL_CLOSED_DEFAULT = 'Institution enrollment is closed at present. Please check back later or contact your district office.';
+
+/** Whether the public "Enroll my Institution" form accepts requests (Settings → Institution enrollment). */
+function enrollment_open(): bool
+{
+    return setting('enroll_open', '1') === '1';
+}
+
+function enrollment_closed_message(): string
+{
+    return setting('enroll_closed_message') ?: ENROLL_CLOSED_DEFAULT;
 }
