@@ -30,7 +30,7 @@ if (is_post()) {
     verify_csrf();
     if (input('action') === 'unpublish') {
         db()->prepare('UPDATE exams SET results_published_at = NULL WHERE id = ?')->execute([$id]);
-        flash('success', 'Results unpublished. Participants no longer see their scores.');
+        flash('success', 'Results unpublished. Marks can be changed again.');
     } elseif (input('action') === 'publish') {
         if (!$canPublish) {
             flash('error', $pending ? count($pending) . ' participant(s) have not completed yet (in progress, or the assessment window is still open).' : "{$ungraded} descriptive answer(s) still need marks.");
@@ -43,7 +43,7 @@ if (is_post()) {
                     if ($p['state']['status'] === 'Completed' && exam_mail_result($p, $exam)) $mailed++;
                 }
             }
-            flash('success', 'Results published. Participants see their score when they sign in to the assessment page' . ($mailed ? "; {$mailed} result email(s) sent." : '.'));
+            flash('success', 'Results published' . ($mailed ? "; {$mailed} result email(s) sent." : '.'));
         }
     }
     redirect('exam-results', ['id' => $id]);
